@@ -1,0 +1,368 @@
+{
+  "format": "garden_eval/v1",
+  "source_sha256": "09d491640d377f771f6e62c13f9120240a4df5c89b55b8a466e32b5b6d180ca9",
+  "stages": [
+    {
+      "stage": "query_cards",
+      "inputs": [
+        "cards"
+      ],
+      "outputs": [
+        "canonical_cards",
+        "regional_name_collisions"
+      ],
+      "data": {
+        "canonical_cards": [
+          {
+            "q": "Q1",
+            "term": "花叶",
+            "region": "海岸"
+          },
+          {
+            "q": "Q2",
+            "term": "常春藤",
+            "region": "海岸"
+          },
+          {
+            "q": "Q3",
+            "term": "白榆",
+            "region": "山麓"
+          }
+        ],
+        "regional_name_collisions": {}
+      },
+      "input_sha256": "cfc3328421c5407cd1f0a7bd18e0fe0309972fbc1f7c63c46fe0edc1a435b43b",
+      "output_sha256": "da908c76ccff37bd18f13cacbc01976d31b66985e6ac2bfb249416698dccd38f",
+      "observations": {
+        "eligible_plant_queries": 3,
+        "available_growing_regions": 2,
+        "unique_common_names": 3,
+        "names_in_several_growing_regions": [],
+        "indexed_growing_region_count": 2,
+        "source_query_cards": 3
+      }
+    },
+    {
+      "stage": "taxon_judgment",
+      "inputs": [
+        "canonical_cards",
+        "frozen_day",
+        "judgments"
+      ],
+      "outputs": [
+        "plant_labels"
+      ],
+      "data": {
+        "plant_labels": {
+          "Q1": {
+            "positive": [
+              "GR-1"
+            ],
+            "banned": [],
+            "region": "海岸"
+          },
+          "Q2": {
+            "positive": [
+              "IV-local"
+            ],
+            "banned": [
+              "IV-import"
+            ],
+            "region": "海岸"
+          },
+          "Q3": {
+            "positive": [
+              "UL-9"
+            ],
+            "banned": [],
+            "region": "山麓"
+          }
+        }
+      },
+      "input_sha256": "d0629b3e20ba60b5e1ca5cfb1ab3e2a4f867e08ccecf90bd4e78f11a125dd872",
+      "output_sha256": "a63adeecda0b2e583b37c557a004afb7d5459c17e51f46f12edb84af2f85d9e8",
+      "observations": {
+        "legal_reference_pairs": 3,
+        "restricted_reference_pairs": 1,
+        "withheld_future_labels": 0
+      }
+    },
+    {
+      "stage": "catalog_comparison",
+      "inputs": [
+        "control",
+        "max_rank",
+        "plant_labels",
+        "variant"
+      ],
+      "outputs": [
+        "pairwise_checks"
+      ],
+      "data": {
+        "pairwise_checks": [
+          {
+            "query": "Q1",
+            "region": "海岸",
+            "before": {
+              "rr": 0.5,
+              "restricted": [],
+              "returned": 2
+            },
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            }
+          },
+          {
+            "query": "Q2",
+            "region": "海岸",
+            "before": {
+              "rr": 0.5,
+              "restricted": [
+                "IV-import"
+              ],
+              "returned": 2
+            },
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            }
+          },
+          {
+            "query": "Q3",
+            "region": "山麓",
+            "before": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            },
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            }
+          }
+        ]
+      },
+      "input_sha256": "7fcf3e614de1477c093bc5b329201d88f4135744d2b3ebd3a7f7d51fe7ce9325",
+      "output_sha256": "5535c8cfad3e3924648e7623dfe7f4273b00fb3b8d47a12b662a0dd06620b5e3",
+      "observations": {
+        "query_comparisons": 3,
+        "current_illegal_return_count": 0,
+        "candidate_without_legal_gold": 0
+      }
+    },
+    {
+      "stage": "risk_cohorts",
+      "inputs": [
+        "pairwise_checks"
+      ],
+      "outputs": [
+        "region_review"
+      ],
+      "data": {
+        "region_review": {
+          "山麓": {
+            "gain": 0.0,
+            "scored": 1,
+            "unscored": 0,
+            "flags": []
+          },
+          "海岸": {
+            "gain": 0.5,
+            "scored": 2,
+            "unscored": 0,
+            "flags": []
+          }
+        }
+      },
+      "input_sha256": "5535c8cfad3e3924648e7623dfe7f4273b00fb3b8d47a12b662a0dd06620b5e3",
+      "output_sha256": "6f32d24cd47ee7660ad1f31271a9e8ad7b78abb4a20fbf7ac64ef72a789e822f",
+      "observations": {
+        "audit_region_count": 2,
+        "scored_vernacular_queries": 3,
+        "visible_illegal_matches": 0
+      }
+    },
+    {
+      "stage": "release_dossier",
+      "inputs": [
+        "changed_index",
+        "max_restricted",
+        "min_region_gain",
+        "pairwise_checks",
+        "region_review"
+      ],
+      "outputs": [
+        "decision",
+        "detail",
+        "handoff",
+        "reasons",
+        "regions",
+        "restricted",
+        "risk_regions",
+        "version"
+      ],
+      "data": {
+        "decision": "SIGN_PLANT_CATALOG",
+        "version": "nursery-34",
+        "risk_regions": [],
+        "restricted": [],
+        "regions": {
+          "山麓": {
+            "gain": 0.0,
+            "scored": 1,
+            "unscored": 0,
+            "flags": []
+          },
+          "海岸": {
+            "gain": 0.5,
+            "scored": 2,
+            "unscored": 0,
+            "flags": []
+          }
+        },
+        "detail": [
+          {
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            },
+            "before": {
+              "rr": 0.5,
+              "restricted": [],
+              "returned": 2
+            },
+            "query": "Q1",
+            "region": "海岸"
+          },
+          {
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            },
+            "before": {
+              "rr": 0.5,
+              "restricted": [
+                "IV-import"
+              ],
+              "returned": 2
+            },
+            "query": "Q2",
+            "region": "海岸"
+          },
+          {
+            "after": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            },
+            "before": {
+              "rr": 1.0,
+              "restricted": [],
+              "returned": 1
+            },
+            "query": "Q3",
+            "region": "山麓"
+          }
+        ],
+        "reasons": [],
+        "handoff": {
+          "candidate_catalog": "nursery-34",
+          "publication_certificate": true,
+          "approval_sheet": "目录编辑签字后留档",
+          "restricted_first_page_limit": 0,
+          "findings_for_editor": []
+        }
+      },
+      "input_sha256": "d04bcd3c4c0d81ed91a6ae7aac40b855b9af8409593a0c3b96ec0fcf465daa0e",
+      "output_sha256": "021a1c70f3ef0da7f1bba7673a436c76b59c19c309245b7be4d0d40c7a777003",
+      "observations": {
+        "blocking_regions": 0,
+        "retail_hazard_count": 0,
+        "publication_version": "nursery-34"
+      }
+    }
+  ],
+  "stage_count": 5,
+  "completed": true,
+  "result": {
+    "decision": "SIGN_PLANT_CATALOG",
+    "version": "nursery-34",
+    "risk_regions": [],
+    "restricted": [],
+    "regions": {
+      "山麓": {
+        "gain": 0.0,
+        "scored": 1,
+        "unscored": 0,
+        "flags": []
+      },
+      "海岸": {
+        "gain": 0.5,
+        "scored": 2,
+        "unscored": 0,
+        "flags": []
+      }
+    },
+    "detail": [
+      {
+        "after": {
+          "rr": 1.0,
+          "restricted": [],
+          "returned": 1
+        },
+        "before": {
+          "rr": 0.5,
+          "restricted": [],
+          "returned": 2
+        },
+        "query": "Q1",
+        "region": "海岸"
+      },
+      {
+        "after": {
+          "rr": 1.0,
+          "restricted": [],
+          "returned": 1
+        },
+        "before": {
+          "rr": 0.5,
+          "restricted": [
+            "IV-import"
+          ],
+          "returned": 2
+        },
+        "query": "Q2",
+        "region": "海岸"
+      },
+      {
+        "after": {
+          "rr": 1.0,
+          "restricted": [],
+          "returned": 1
+        },
+        "before": {
+          "rr": 1.0,
+          "restricted": [],
+          "returned": 1
+        },
+        "query": "Q3",
+        "region": "山麓"
+      }
+    ],
+    "reasons": [],
+    "handoff": {
+      "candidate_catalog": "nursery-34",
+      "publication_certificate": true,
+      "approval_sheet": "目录编辑签字后留档",
+      "restricted_first_page_limit": 0,
+      "findings_for_editor": []
+    }
+  },
+  "receipt_sha256": "c5f75853ac880c88808b615940a2d20506454193880d06ef2959b01b33647970"
+}
